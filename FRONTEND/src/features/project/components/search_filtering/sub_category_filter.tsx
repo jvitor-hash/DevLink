@@ -7,7 +7,7 @@ export default function SearchSubCategoryFilter({ selectedCategory, value = "", 
   : subCategoriesList.flatMap((c) => c.subCategories);
 
   return (
-    <ULIB.select value={value} onChange={(e: any) => onSelect(e.target.value)} aria-label="Filtrar por Sub-Categoria">
+    <ULIB.select data-testid="project-filter-subcategory" value={value} onChange={(e: any) => onSelect(e.target.value)} aria-label="Filtrar por Sub-Categoria">
       <option value="">Todas as Sub-categorias</option>
       {subCategories.map((sub) => (
         <ULIB.selectOption key={sub.value} value={sub.value}>

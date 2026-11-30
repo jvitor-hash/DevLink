@@ -34,10 +34,10 @@ export class MessageControllerClass {
     );
   }
 
-  public get = ({ params, set }: any) => {
+  public get = ({ params, user, set }: any) => {
     return executeController(
       set,
-      () => this.service.get(params.id),
+      () => this.service.get(params.id, user),
       "Failed to fetch message",
       HttpStatus.NOT_FOUND
     );
@@ -52,10 +52,10 @@ export class MessageControllerClass {
     );
   }
 
-  public remove = ({ params, set }: any) => {
+  public remove = ({ params, user, set }: any) => {
     return executeController(
       set,
-      () => this.service.remove(params.id),
+      () => this.service.remove(params.id, user),
       "Message not found",
       HttpStatus.NOT_FOUND
     );

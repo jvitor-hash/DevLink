@@ -22,7 +22,7 @@ export function QuestionaireStepThree({ data, onChange }) {
 
       <ULIB.field>
         <ULIB.label htmlFor="q-aud" required>Público Principal</ULIB.label>
-        <ULIB.select id="q-aud" value={data.audience} onChange={(e: any) => onChange({ audience: e.target.value })}>
+        <ULIB.select id="q-aud" data-testid="questionnaire-audience" value={data.audience} onChange={(e: any) => onChange({ audience: e.target.value })}>
           {AUDIENCES.map((a) => (
             <ULIB.selectOption key={a.value} value={a.value}>
               {a.label}
@@ -35,6 +35,7 @@ export function QuestionaireStepThree({ data, onChange }) {
         <ULIB.label htmlFor="q-pain">Principais Dores do Público</ULIB.label>
         <ULIB.textarea
           id="q-pain"
+          data-testid="questionnaire-audience-pain-points"
           rows={3}
           placeholder="Ex: Demora no atendimento, dificuldade em encontrar produtos, erros manuais..."
           value={data.audiencePainPoints}
@@ -47,6 +48,7 @@ export function QuestionaireStepThree({ data, onChange }) {
         <ULIB.label htmlFor="q-notaud">Quem NÃO é o público deste projeto?</ULIB.label>
         <ULIB.input
           id="q-notaud"
+          data-testid="questionnaire-not-audience"
           placeholder="Ex: Grandes redes de varejo, usuários sem acesso à internet..."
           value={data.notAudience}
           onChange={(e: any) => onChange({ notAudience: e.target.value })}

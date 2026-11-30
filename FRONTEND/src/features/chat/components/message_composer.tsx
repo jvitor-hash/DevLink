@@ -40,6 +40,7 @@ export function MessageComposer({
     >
       {onOpenOffer && (
         <button
+          data-testid="chat-open-offer"
           type="button"
           onClick={onOpenOffer}
           disabled={disabled}
@@ -51,6 +52,7 @@ export function MessageComposer({
       )}
 
       <ULIB.input
+        data-testid="chat-message-input"
         placeholder="Digite sua mensagem..."
         value={content}
         onChange={(e: any) => setContent(e.target.value)}
@@ -60,6 +62,7 @@ export function MessageComposer({
       />
 
       <ULIB.button
+        data-testid="chat-send-message"
         type="submit"
         disabled={!content.trim() || sending || disabled}
         className="px-3 py-2 flex items-center justify-center cursor-pointer"

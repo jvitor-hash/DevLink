@@ -44,6 +44,16 @@ class ProjectMutationService {
       return { success: false, data: null, errors: error };
     }
   }
+
+  async completeProject(id: string): Promise<ServiceRequestInterface<ProjectDTO>> {
+    try {
+      const result = await APIClient.post<ProjectDTO>(`/api/v1/projects/${id}/complete`);
+      if (!result) return { success: false, data: null, errors: new Error("Falha ao concluir projeto") };
+      return { success: true, data: result, errors: null };
+    } catch (error) {
+      return { success: false, data: null, errors: error };
+    }
+  }
 }
 
 export const projectMutationService = new ProjectMutationService();

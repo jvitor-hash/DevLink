@@ -6,6 +6,7 @@ export const TicketSchema = z.object({
   id: idSchema,
   projectId: idSchema,
   creatorId: idSchema,
+  authorName: z.string().optional(),
   assigneeId: idSchema.nullable().optional(),
   title: z.string().min(1).max(200),
   description: z.string().nullable().optional(),
@@ -16,6 +17,7 @@ export const TicketSchema = z.object({
 const TicketDTOs = createCrudSchemas(TicketSchema, [
   "id",
   "creatorId",
+  "authorName",
   "createdAt",
   "updatedAt",
 ]);

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useProjectDetails } from "@/features/project/hooks/use_project_details";
-import { useCurrentUser } from "@/features/auth/hooks/use_current_user";
+import { useAuthContext } from "@/features/auth/components/auth_provider";
 import { useProjectEvents } from "@/features/project/hooks/use_project_events";
 import { ProjectInfoPanel } from "@/features/work_items/components/project_info_panel";
 import { ProjectWorkPanel } from "@/features/work_items/components/project_work_panel";
@@ -10,7 +10,7 @@ import { ChatModal } from "@/features/chat/components/chat_modal";
 export default function ProjectOpenPage() {
   const { projectId } = useParams<{ projectId: string }>();
   const { project, loading, error, refetch } = useProjectDetails(projectId);
-  const user = useCurrentUser();
+  const { signedIn: user, isLoading: authLoading } = useAuthContext();
   const [chatOpen, setChatOpen] = useState(false);
 
   useProjectEvents(projectId ?? null, {
@@ -35,13 +35,16 @@ export default function ProjectOpenPage() {
     );
   }
 
-  const canAccessWorkPanel = user?.role !== "PROGRAMMER" || project.programmerId === user?.id;
+  const canAccessWorkPanel = !authLoading && !!user && (
+    user.role !== "PROGRAMMER" || project.programmerId === user.id
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 flex flex-col gap-6">
       <ProjectInfoPanel
         project={project}
         onOpenChat={() => setChatOpen(true)}
+        onProjectUpdated={refetch}
       />
       {canAccessWorkPanel && (
         <ProjectWorkPanel key={project.id} projectId={project.id} />

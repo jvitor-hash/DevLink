@@ -1,5 +1,5 @@
 # DevLink
-Versão: v2.0.4
+Versão: v2.0.5
 
 ## Sumário
 
@@ -136,8 +136,8 @@ API_URL=
 
 # Equipe
 
-João Vitor Alves - Full-stack
-Nicolas Motas - Back-end
-Henrick Gualberto - Front-end
-Fabricio Sacramento - Banco de dados
-Eduardo Reis - Front-end
+- João Vitor Alves | Full-stack
+- Nicolas Motas | Back-end
+- Henrick Gualberto | Front-end
+- Fabricio Sacramento | Banco de dados
+- Eduardo Reis | Front-end

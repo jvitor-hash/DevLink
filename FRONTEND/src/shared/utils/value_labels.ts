@@ -41,3 +41,11 @@ const VALUE_LABELS: Record<string, string> = {
 };
 
 export const mapValueLabel = (value: string): string => VALUE_LABELS[value] ?? value;
+import { subCategoriesList } from "./sub_categories";
+
+
+const SUB_CATEGORY_LABELS = Object.fromEntries(
+  subCategoriesList.flatMap((category) => category.subCategories.map((subcategory) => [subcategory.value, subcategory.label]))
+);
+
+export const mapSubCategoryLabel = (value: string): string => SUB_CATEGORY_LABELS[value] ?? mapValueLabel(value);

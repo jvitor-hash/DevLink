@@ -2,18 +2,27 @@ import { db } from "@/client";
 import { schemas } from "@/database/schema";
 import { crud } from "@/infrastructure/database/crud_factory";
 import { and, eq, gte, lte, inArray, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { notificationEnabled } from "@/modules/notification_gate";
 
 export const ProjectRepository = {
   ...crud(schemas.project),
 
-  findById: (id: string): Promise<typeof schemas.project.$inferSelect> => db
-    .select()
+  findById: (id: string, userId?: string): Promise<any> => db
+    .select({
+      project: schemas.project,
+      isSaved: userId
+        ? sql<boolean>`exists (select 1 from ${schemas.saveProject} where ${schemas.saveProject.projectId} = ${schemas.project.id} and ${schemas.saveProject.userId} = ${userId})`
+        : sql<boolean>`false`,
+    })
     .from(schemas.project)
     .where(eq(schemas.project.id, id))
     .limit(1)
-    .then(([project]) => project as typeof schemas.project.$inferSelect),
+    .then(([row]) => row ? { ...row.project, isSaved: row.isSaved } : undefined),
 
   updateOwned: async (id: string, clientId: string, data: Record<string, unknown>): Promise<typeof schemas.project.$inferSelect> => {
+    if (data.status === "COMPLETED") {
+      throw new Error("Use the completion action to complete a project");
+    }
     const [project] = await db
       .update(schemas.project)
       .set(data)
@@ -22,6 +31,39 @@ export const ProjectRepository = {
 
     if (!project) throw new Error("Project not found or unauthorized");
     return project;
+  },
+
+  completeOwned: async (id: string, clientId: string): Promise<typeof schemas.project.$inferSelect> => {
+    return db.transaction(async (tx) => {
+      const [current] = await tx
+        .select()
+        .from(schemas.project)
+        .where(and(eq(schemas.project.id, id), eq(schemas.project.clientId, clientId)))
+        .limit(1);
+
+      if (!current) throw new Error("Project not found or unauthorized");
+      if (current.status !== "IN_DEVELOPMENT") {
+        throw new Error("Only projects in development can be completed");
+      }
+
+      const [completed] = await tx
+        .update(schemas.project)
+        .set({ status: "COMPLETED", completedAt: new Date() })
+        .where(eq(schemas.project.id, id))
+        .returning();
+
+      if (completed?.programmerId && await notificationEnabled(completed.programmerId, "PROJECT_COMPLETED")) {
+        await tx.insert(schemas.notification).values({
+          userId: completed.programmerId,
+          type: "PROJECT_COMPLETED",
+          title: "Projeto concluído",
+          message: `O projeto \"${completed.title}\" foi marcado como concluído. Você pode avaliar o proprietário do projeto.`,
+          projectId: completed.id,
+        });
+      }
+
+      return completed;
+    });
   },
 
   removeOwned: async (id: string, clientId: string): Promise<typeof schemas.project.$inferSelect> => {
@@ -82,6 +124,9 @@ export const ProjectRepository = {
       conditions.push(notInArray(schemas.project.status, filters.excludeStatuses as (typeof schemas.project.status.enumValues)[number][]));
     }
 
+    // Completed projects remain available from their direct project page, but are not discoverable in the project list.
+    conditions.push(sql`${schemas.project.status} <> 'COMPLETED'`);
+
     if (filters.q) {
       const term = `%${filters.q}%`;
       conditions.push(
@@ -117,8 +162,13 @@ export const ProjectRepository = {
 
     const where = conditions.length ? and(...conditions) : undefined;
 
-    const rows = await db.select().from(schemas.project).where(where).limit(limit).offset(offset);
-    return rows as typeof schemas.project.$inferSelect[];
+    const rows = await db.select({
+      project: schemas.project,
+      isSaved: userId
+        ? sql<boolean>`exists (select 1 from ${schemas.saveProject} where ${schemas.saveProject.projectId} = ${schemas.project.id} and ${schemas.saveProject.userId} = ${userId})`
+        : sql<boolean>`false`,
+    }).from(schemas.project).where(where).limit(limit).offset(offset);
+    return rows.map(({ project, isSaved }) => ({ ...project, isSaved }));
   },
 
   findSavedByUser: async (userId: string, limit = 20, offset = 0): Promise<typeof schemas.project.$inferSelect[]> => {
@@ -127,6 +177,7 @@ export const ProjectRepository = {
       .from(schemas.saveProject)
       .innerJoin(schemas.project, eq(schemas.saveProject.projectId, schemas.project.id))
       .where(and(
+        sql`${schemas.project.status} <> 'COMPLETED'`,
         eq(schemas.saveProject.userId, userId),
         or(
           sql`${schemas.project.status} <> 'IN_DEVELOPMENT'`,
@@ -138,7 +189,7 @@ export const ProjectRepository = {
       .limit(limit)
       .offset(offset);
 
-    return rows.map(({ project }) => project);
+    return rows.map(({ project }) => ({ ...project, isSaved: true }));
   },
 
   /** Open project counts grouped by category, keyed by the stored category value. */

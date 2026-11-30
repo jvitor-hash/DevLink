@@ -34,6 +34,10 @@ export function TicketCard({ ticket, meta, canMoveLeft = false, canMoveRight = f
         </p>
       )}
 
+      <span className="text-[10px] text-(--text-muted)">
+        Autor: {ticket.authorName ?? "Desconhecido"}
+      </span>
+
       {meta.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mt-1">
           {meta.tags.map((tag) => (

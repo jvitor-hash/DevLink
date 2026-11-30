@@ -98,6 +98,7 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
 
   return (
     <div
+      data-testid="chat-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
@@ -144,6 +145,7 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
           <MessageList
             messages={messages}
             currentUserId={currentUser?.id}
+            currentUserRole={currentUser?.role}
             loading={loadingMessages}
             onRespondOffer={respondToOffer}
           />

@@ -1,0 +1,25 @@
+{
+  "user": {
+    "name": "E2E Client",
+    "email": "e2e-client@example.com",
+    "password": "123456789"
+  },
+  "project": {
+    "title": "E2E client project",
+    "description": "A project created through the client questionnaire.",
+    "category": "WEBSITES",
+    "sub_category": "WORDPRESS",
+    "problem": "The client needs a simple public website.",
+    "user_actions": "Visitors browse the pages and submit a contact form.",
+    "northQuestion": "How can visitors find the right information quickly?",
+    "hypothesis": "A focused information architecture will reduce support requests.",
+    "audience": "CLIENTS",
+    "audiencePainPoints": "Information is currently spread across several channels.",
+    "notAudience": "Internal administration tools.",
+    "platforms": ["WEB"],
+    "primaryLanguage": "TYPESCRIPT",
+    "minBudget": 1000,
+    "maxBudget": 5000,
+    "deadline": "2026-12-31"
+  }
+}

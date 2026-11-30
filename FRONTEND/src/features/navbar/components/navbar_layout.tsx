@@ -6,6 +6,7 @@ import { useCurrentUser } from "@/features/auth/hooks/use_current_user";
 import { useAuthContext } from "@/features/auth/components/auth_provider";
 import { NotificationBell } from "@/features/notifications/components/notification_bell";
 import { LogOut, User } from "react-feather";
+import SavedProjectMenu from "@/features/project/components/saved_project_menu";
 
 export default function NavbarLayout() {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
@@ -32,6 +33,7 @@ export default function NavbarLayout() {
             {currentUser ? (
               <div className="flex items-center gap-3">
                 <NotificationBell />
+                {currentUser.role === "PROGRAMMER" && <SavedProjectMenu />}
 
                 <Link to="/profile"
                   className="flex items-center gap-2 text-sm text-(--text-primary) hover:text-(--primary) transition-colors"

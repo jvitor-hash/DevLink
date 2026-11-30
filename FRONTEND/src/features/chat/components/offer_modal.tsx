@@ -29,6 +29,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
 
   return (
     <div
+      data-testid="offer-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
@@ -54,6 +55,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
             </ULIB.label>
             <ULIB.input
               id="offer-money"
+              data-testid="offer-money"
               type="number"
               placeholder="Ex: 2500"
               value={money}
@@ -68,6 +70,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
             </ULIB.label>
             <ULIB.input
               id="offer-deadline"
+              data-testid="offer-deadline"
               type="date"
               value={deadline}
               onChange={(e: any) => setDeadline(e.target.value)}
@@ -79,6 +82,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
             <ULIB.label htmlFor="offer-notes">Condições ou Observações</ULIB.label>
             <ULIB.textarea
               id="offer-notes"
+              data-testid="offer-notes"
               placeholder="Descreva o escopo acordado ou termos..."
               value={notes}
               onChange={(e: any) => setNotes(e.target.value)}
@@ -87,10 +91,10 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
           </ULIB.field>
 
           <div className="flex justify-end gap-2 pt-2">
-            <ULIB.button type="button" tone="secondary" onClick={onClose} disabled={submitting}>
+            <ULIB.button data-testid="offer-cancel" type="button" tone="secondary" onClick={onClose} disabled={submitting}>
               Cancelar
             </ULIB.button>
-            <ULIB.button type="submit" disabled={submitting}>
+            <ULIB.button data-testid="offer-submit" type="submit" disabled={submitting}>
               {submitting ? "Enviando..." : "Enviar Proposta"}
             </ULIB.button>
           </div>

@@ -4,19 +4,21 @@ import type { MessageDTO, OfferStatus } from "@/shared/types/database";
 interface MessageBubbleProps {
   message: MessageDTO;
   currentUserId?: string;
+  currentUserRole?: string;
   onRespondOffer?: (messageId: string, status: OfferStatus) => void;
 }
 
 export function MessageBubble({
   message,
   currentUserId,
+  currentUserRole,
   onRespondOffer,
 }: MessageBubbleProps) {
   const isMine = message.senderId === currentUserId;
   const isOffer = message.messageType === "OFFER";
 
   return (
-    <div className={`flex flex-col mb-3 ${isMine ? "items-end" : "items-start"}`}>
+    <div data-testid="chat-message" className={`flex flex-col mb-3 ${isMine ? "items-end" : "items-start"}`}>
       <div
         className={`max-w-[75%] p-3 rounded-lg text-sm ${
           isMine
@@ -30,6 +32,7 @@ export function MessageBubble({
           <OfferCard
             message={message}
             isMine={isMine}
+            currentUserRole={currentUserRole}
             onRespond={onRespondOffer}
           />
         )}

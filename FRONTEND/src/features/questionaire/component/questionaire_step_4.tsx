@@ -49,7 +49,7 @@ export function QuestionaireStepFour({ data, onChange }) {
                   checked ? "border-(--primary) bg-(--surface-2)" : "border-(--border-subtle)"
                 }`}
               >
-                <input type="checkbox" checked={checked} onChange={() => togglePlatform(plat.value)} className="appearance-none"/>
+                <input data-testid={`questionnaire-platform-${plat.value.toLowerCase()}`} type="checkbox" checked={checked} onChange={() => togglePlatform(plat.value)} className="appearance-none"/>
                 <span className="text-sm">{plat.label}</span>
               </label>
             );
@@ -59,7 +59,7 @@ export function QuestionaireStepFour({ data, onChange }) {
 
       <ULIB.field>
         <ULIB.label htmlFor="q-lang">Linguagem Principal Preferida</ULIB.label>
-        <ULIB.select id="q-lang" value={data.primaryLanguage} onChange={(e: any) => onChange({ primaryLanguage: e.target.value })}>
+        <ULIB.select id="q-lang" data-testid="questionnaire-language" value={data.primaryLanguage} onChange={(e: any) => onChange({ primaryLanguage: e.target.value })}>
           {LANGUAGES.map((l) => (
             <ULIB.selectOption key={l.value} value={l.value}>
               {l.label}
@@ -71,7 +71,7 @@ export function QuestionaireStepFour({ data, onChange }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <ULIB.field>
           <ULIB.label htmlFor="q-minb" required>Orçamento Mínimo (R$)</ULIB.label>
-          <ULIB.input id="q-minb" type="number" value={data.minBudget}
+        <ULIB.input id="q-minb" data-testid="questionnaire-min-budget" type="number" value={data.minBudget}
             onChange={(e: any) => onChange({ minBudget: Number(e.target.value) })}
             required error={null}
           />
@@ -79,7 +79,7 @@ export function QuestionaireStepFour({ data, onChange }) {
 
         <ULIB.field>
           <ULIB.label htmlFor="q-maxb" required>Orçamento Máximo (R$)</ULIB.label>
-          <ULIB.input id="q-maxb" type="number" value={data.maxBudget}
+        <ULIB.input id="q-maxb" data-testid="questionnaire-max-budget" type="number" value={data.maxBudget}
             onChange={(e: any) => onChange({ maxBudget: Number(e.target.value) })}
             required error={null}
           />
@@ -88,7 +88,7 @@ export function QuestionaireStepFour({ data, onChange }) {
 
       <ULIB.field>
         <ULIB.label htmlFor="q-deadline">Prazo Desejado</ULIB.label>
-        <ULIB.input id="q-deadline" type="date" value={data.deadline} 
+        <ULIB.input id="q-deadline" data-testid="questionnaire-deadline" type="date" value={data.deadline}
           onChange={(e: any) => onChange({ deadline: e.target.value })} 
           error={null}
         />

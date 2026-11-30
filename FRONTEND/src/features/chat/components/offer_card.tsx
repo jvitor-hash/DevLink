@@ -5,19 +5,21 @@ import { Check, X, DollarSign, Calendar } from "react-feather";
 interface OfferCardProps {
   message: MessageDTO;
   isMine: boolean;
+  currentUserRole?: string;
   onRespond?: (messageId: string, status: OfferStatus) => void;
 }
 
-export function OfferCard({ message, isMine, onRespond }: OfferCardProps) {
+export function OfferCard({ message, isMine, currentUserRole, onRespond }: OfferCardProps) {
   const status = message.offerStatus ?? "PENDING";
 
   return (
-    <div className="mt-2 p-3 bg-(--surface-1) border border-(--border) rounded-md flex flex-col gap-2 max-w-xs shadow-xs">
+    <div data-testid="offer-card" className="mt-2 p-3 bg-(--surface-1) border border-(--border) rounded-md flex flex-col gap-2 max-w-xs shadow-xs">
       <div className="flex items-center justify-between pb-1.5 border-b border-(--border-subtle)">
         <span className="text-xs font-semibold uppercase tracking-wider text-(--primary)">
           Proposta Formal
         </span>
         <span
+          data-testid="offer-status"
           className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
             status === "ACCEPTED"
               ? "bg-(--success)/20 text-(--success)"
@@ -52,7 +54,7 @@ export function OfferCard({ message, isMine, onRespond }: OfferCardProps) {
         )}
       </div>
 
-      {!isMine && status === "PENDING" && onRespond && (
+      {currentUserRole === "CLIENT" && !isMine && status === "PENDING" && onRespond && (
         <div className="flex items-center gap-2 pt-1 border-t border-(--border-subtle) mt-1">
           <ULIB.button
             onClick={() => onRespond(message.id, "ACCEPTED")}

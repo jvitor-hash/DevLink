@@ -27,6 +27,7 @@ export default function QuestionaireStepOne({ data, onChange }: QuestionaireStep
           <ULIB.label htmlFor="q-cat" required>Categoria</ULIB.label>
           <ULIB.select
             id="q-cat"
+            data-testid="questionnaire-category"
             value={data.category}
             onChange={(e: any) => {
               const cat = e.target.value;
@@ -46,6 +47,7 @@ export default function QuestionaireStepOne({ data, onChange }: QuestionaireStep
           <ULIB.label htmlFor="q-subcat" required>Sub-Categoria</ULIB.label>
           <ULIB.select
             id="q-subcat"
+            data-testid="questionnaire-subcategory"
             value={data.sub_category}
             onChange={(e: any) => onChange({ sub_category: e.target.value })}
           >
@@ -62,6 +64,7 @@ export default function QuestionaireStepOne({ data, onChange }: QuestionaireStep
         <ULIB.label htmlFor="q-problem" required>Qual problema este projeto resolve?</ULIB.label>
         <ULIB.textarea
           id="q-problem"
+          data-testid="questionnaire-problem"
           rows={4}
           placeholder="Ex: Pequenos comércios perdem vendas por não terem cardápio digital integrado ao WhatsApp..."
           value={data.problem}
@@ -74,6 +77,7 @@ export default function QuestionaireStepOne({ data, onChange }: QuestionaireStep
         <ULIB.label htmlFor="q-actions">Quais ações o usuário deve realizar?</ULIB.label>
         <ULIB.textarea
           id="q-actions"
+          data-testid="questionnaire-actions"
           rows={3}
           placeholder="Ex: Visualizar produtos, montar pedido, enviar comprovante..."
           value={data.user_actions}

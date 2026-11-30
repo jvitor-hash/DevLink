@@ -10,7 +10,7 @@ const STATUSES = [
 
 export default function SearchProjectStatusFilter({ value = "", onSelect }) {
   return (
-    <ULIB.select value={value} onChange={(e: any) => onSelect(e.target.value)} aria-label="Filtrar por Status">
+    <ULIB.select data-testid="project-filter-status" value={value} onChange={(e: any) => onSelect(e.target.value)} aria-label="Filtrar por Status">
       <option value="">Todos os Status</option>
       {STATUSES.map((s) => (
         <ULIB.selectOption key={s.value} value={s.value}>

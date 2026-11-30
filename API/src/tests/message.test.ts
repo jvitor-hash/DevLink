@@ -39,6 +39,18 @@ describe("Message Schema Validation", () => {
     expect(result.success).toBe(true);
   });
 
+  test("accepts the YYYY-MM-DD value submitted by an HTML date input", () => {
+    const result = MessageCreateSchema.safeParse({
+      conversationId,
+      content: "Offer with a calendar deadline",
+      messageType: "OFFER",
+      offerDeadline: "2026-12-31",
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.data?.offerDeadline).toBe("2026-12-31T12:00:00.000Z");
+  });
+
   test("rejects invalid offer states and negative amounts", () => {
     expect(MessageCreateSchema.safeParse({
       conversationId,

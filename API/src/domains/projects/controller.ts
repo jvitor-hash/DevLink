@@ -26,6 +26,7 @@ type ProjectService = {
   findById: (...args: any[]) => Promise<any>;
   recordView: (...args: any[]) => Promise<any>;
   updateOwned: (...args: any[]) => Promise<any>;
+  completeOwned: (...args: any[]) => Promise<any>;
   removeOwned: (...args: any[]) => Promise<any>;
 };
 
@@ -58,8 +59,8 @@ export class ProjectControllerClass {
       async () => {
         requireRole(user.role, "PROGRAMMER", "Only programmers can save projects");
         body.type === "SAVE_PROJECT" ? 
-          await this.saveProjectService.save({ userId: user.id, projectId: body.id }) : 
-          await this.saveProjectService.unsave({ userId: user.id, projectId: body.id });
+          await this.saveProjectService.save({ userId: user.id, projectId: body.payload.projectId }) :
+          await this.saveProjectService.unsave({ userId: user.id, projectId: body.payload.projectId });
         return { success: true };
       },
       "Failed to perform action",
@@ -70,7 +71,9 @@ export class ProjectControllerClass {
   public list = ({ query, user, set }: any) => {
     return executeController(
       set,
-      () => this.projectService.findFiltered(user.id ?? null, projectFilters(query), query.limit, query.offset),
+      () => query.saved
+        ? (user?.id ? this.projectService.findSavedByUser(user.id, query.limit, query.offset) : Promise.resolve([]))
+        : this.projectService.findFiltered(user.id ?? null, projectFilters(query), query.limit, query.offset),
       "Failed to fetch projects",
       HttpStatus.INTERNAL_SERVER_ERROR
     );
@@ -110,7 +113,7 @@ export class ProjectControllerClass {
   public get = ({ params, user, set }: any) => {
     return executeController(
       set,
-      async () => await requireValue(await this.projectService.findById(params.id), "Project not found"),
+      async () => await requireValue(await this.projectService.findById(params.id, user?.id), "Project not found"),
       // async() => {
       //   const project = await requireValue(await this.projectService.findById(params.id), "Project not found");
       //   const isParticipant = project.clientId === user?.id || project.programmerId === user?.id;
@@ -132,6 +135,15 @@ export class ProjectControllerClass {
       () => this.projectService.updateOwned(params.id, user.id, body),
       "Project not found or unauthorized",
       HttpStatus.NOT_FOUND
+    );
+  }
+
+  public complete = ({ params, user, set }: any) => {
+    return executeController(
+      set,
+      () => this.projectService.completeOwned(params.id, user.id),
+      "Project cannot be completed",
+      HttpStatus.BAD_REQUEST
     );
   }
 

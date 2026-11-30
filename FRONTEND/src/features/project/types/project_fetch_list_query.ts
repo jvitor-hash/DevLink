@@ -1,4 +1,5 @@
 export interface ProjectFetchListQuery {
+  saved?: boolean;
   audience?: string;
   platforms?: string | string[];
   primaryLanguage?: string;

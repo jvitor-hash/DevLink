@@ -125,6 +125,9 @@ dist
 # DynamoDB Local files
 .dynamodb/
 
+# Cypress
+FRONTEND/cypress/videos
+
 # TernJS port file
 .tern-port
 

@@ -1,10 +1,22 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ULIB } from "@/shared/ui";
 import { mapValueLabel } from "@/shared/utils/value_labels";
-import { MessageCircle } from "react-feather";
+import { Bookmark, MessageCircle, MoreHorizontal, Trash2, CheckCircle, X } from "react-feather";
+import { useCurrentUser } from "@/features/auth/hooks/use_current_user";
+import { useProjectSave } from "@/features/project/hooks/use_project_save";
+import { useTickets } from "@/features/work_items/hooks/use_tickets";
+import { useTodos } from "@/features/work_items/hooks/use_todos";
+import { projectMutationService } from "@/features/project/service/project_mutation_service";
+import { reviewService } from "@/features/reviews/service/review_service";
+import { ReviewForm } from "@/features/reviews/components/review_form";
+import { toast } from "@/shared/utils/toast_store";
 
 interface ProjectInfoPanelProps {
   project: {
     id?: string;
+    clientId?: string;
+    programmerId?: string | null;
     title?: string;
     description?: string;
     category?: string;
@@ -28,9 +40,10 @@ interface ProjectInfoPanelProps {
     notAudience?: string | null;
     requirements?: string | null;
     successCriteria?: string | null;
-    [key: string]: any;
+    isSaved?: boolean;
   };
   onOpenChat?: () => void;
+  onProjectUpdated?: () => void;
 }
 
 const formatDeadline = (dateValue: string | Date | null | undefined): string | null => {
@@ -44,8 +57,44 @@ const formatDeadline = (dateValue: string | Date | null | undefined): string | n
   return d.toLocaleDateString("pt-BR");
 };
 
-export function ProjectInfoPanel({ project, onOpenChat }: ProjectInfoPanelProps) {
+export function ProjectInfoPanel({ project, onOpenChat, onProjectUpdated }: ProjectInfoPanelProps) {
+  const currentUser = useCurrentUser();
+  const navigate = useNavigate();
+  const isOwner = currentUser?.id === project.clientId;
+  const { tickets, loading: ticketsLoading } = useTickets(isOwner ? project.id ?? "" : "");
+  const { todos, loading: todosLoading } = useTodos(isOwner ? project.id ?? "" : "");
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [incompleteOpen, setIncompleteOpen] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState<"owner" | "programmer" | null>(null);
+  const [completedLocally, setCompletedLocally] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { isSaved, saving, toggleSave } = useProjectSave(project.id, project.isSaved);
   const formattedDeadline = formatDeadline(project.deadline);
+  const displayStatus = completedLocally ? "COMPLETED" : project.status;
+  const incompleteTickets = tickets.filter((ticket: { status?: string }) => ticket.status !== "DONE").length;
+  const incompleteTodos = todos.filter((todo: { isDone?: boolean }) => !todo.isDone).length;
+
+  const completeProject = async () => {
+    if (!project.id || project.status !== "IN_DEVELOPMENT") return;
+    setBusy(true);
+    const result = await projectMutationService.completeProject(project.id);
+    setBusy(false);
+    if (!result.success) return toast.error(result.errors?.message || "Não foi possível concluir o projeto.");
+    setIncompleteOpen(false);
+    setActionsOpen(false);
+    setCompletedLocally(true);
+    setReviewOpen("programmer");
+  };
+
+  const deleteProject = async () => {
+    if (!project.id) return;
+    setBusy(true);
+    const result = await projectMutationService.deleteProject(project.id);
+    setBusy(false);
+    if (!result.success) return toast.error(result.errors?.message || "Não foi possível excluir o projeto.");
+    navigate("/project");
+  };
 
   const hasProblemDetails = Boolean(
     project.problem?.trim() || project.user_actions?.trim() || project.affectedUsers?.trim()
@@ -77,19 +126,45 @@ export function ProjectInfoPanel({ project, onOpenChat }: ProjectInfoPanelProps)
             {project.sub_category && (
               <ULIB.badge tone="default">{mapValueLabel(project.sub_category)}</ULIB.badge>
             )}
-            {project.status && (
-              <ULIB.badge tone="secondary">{mapValueLabel(project.status)}</ULIB.badge>
+            {displayStatus && (
+              <ULIB.badge tone="secondary">{mapValueLabel(displayStatus)}</ULIB.badge>
             )}
           </div>
 
-          <h1 className="text-2xl font-bold text-(--text-primary)">{project.title}</h1>
+          <h1 data-testid="project-details-title" className="text-2xl font-bold text-(--text-primary)">{project.title}</h1>
           {project.description && (
-            <p className="text-(--text-secondary) leading-relaxed">{project.description}</p>
+            <p data-testid="project-details-description" className="text-(--text-secondary) leading-relaxed">{project.description}</p>
           )}
         </div>
 
+        <div className="flex items-center gap-2 shrink-0">
+        {currentUser?.role === "PROGRAMMER" && (
+          <ULIB.button type="button" tone="secondary" onClick={() => void toggleSave()} disabled={saving}
+            className="flex items-center gap-2 px-3.5 py-2 cursor-pointer text-sm font-medium" title={isSaved ? "Remover projeto dos salvos" : "Salvar projeto"} aria-label={isSaved ? "Remover projeto dos salvos" : "Salvar projeto"}>
+            <Bookmark size={18} fill={isSaved ? "currentColor" : "none"} />
+            <span>{isSaved ? "Salvo" : "Salvar"}</span>
+          </ULIB.button>
+        )}
+        {isOwner && (
+          <div className="relative">
+            <ULIB.button type="button" tone="secondary" aria-label="Ações" title="Ações" onClick={() => setActionsOpen((open) => !open)} className="flex items-center gap-2 px-3.5 py-2 cursor-pointer text-sm font-medium">
+              <MoreHorizontal size={18} /><span>Ações</span>
+            </ULIB.button>
+            {actionsOpen && (
+              <div className="absolute right-0 top-full z-20 mt-2 w-56 border border-(--border) bg-(--surface-1) shadow-lg p-1">
+                <button type="button" disabled={displayStatus !== "IN_DEVELOPMENT" || busy || ticketsLoading || todosLoading} onClick={() => incompleteTickets + incompleteTodos > 0 ? setIncompleteOpen(true) : void completeProject()} className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm hover:bg-(--surface-2) disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer">
+                  <CheckCircle size={16} /> Marcar como concluído
+                </button>
+                <button type="button" disabled={busy} onClick={() => setDeleteOpen(true)} className="w-full flex items-center gap-2 px-3 py-2 text-left text-sm text-(--error) hover:bg-(--surface-2) disabled:opacity-50 cursor-pointer">
+                  <Trash2 size={16} /> Excluir projeto
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {onOpenChat && (
           <ULIB.button
+            data-testid="project-message-button"
             type="button"
             onClick={onOpenChat}
             className="flex items-center gap-2 px-3.5 py-2 shrink-0 cursor-pointer text-sm font-medium"
@@ -100,7 +175,14 @@ export function ProjectInfoPanel({ project, onOpenChat }: ProjectInfoPanelProps)
             <span>Mensagem</span>
           </ULIB.button>
         )}
+        </div>
       </div>
+
+      {currentUser?.role === "PROGRAMMER" && displayStatus === "COMPLETED" && (
+        <ULIB.button type="button" tone="secondary" onClick={() => setReviewOpen("owner")} className="self-start text-sm">
+          Avaliar proprietário do projeto
+        </ULIB.button>
+      )}
 
       {/* Technical & Budget Overview */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 p-4 border border-(--border-subtle) bg-(--surface-2)/30">
@@ -318,6 +400,20 @@ export function ProjectInfoPanel({ project, onOpenChat }: ProjectInfoPanelProps)
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {(deleteOpen || incompleteOpen || reviewOpen) && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true">
+          <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto border border-(--border) bg-(--surface-1) p-5 shadow-xl">
+            <div className="flex items-start justify-between gap-4 mb-4">
+              <h2 className="text-lg font-semibold">{deleteOpen ? "Excluir projeto?" : incompleteOpen ? "Há itens pendentes" : "Avaliação do projeto"}</h2>
+              <button type="button" aria-label="Fechar" onClick={() => { setDeleteOpen(false); setIncompleteOpen(false); setReviewOpen(null); }} className="text-(--text-muted) cursor-pointer"><X size={18} /></button>
+            </div>
+            {deleteOpen && <div className="flex flex-col gap-4 text-sm text-(--text-secondary)"><p>Esta ação é permanente e não pode ser desfeita. Deseja excluir este projeto?</p><div className="flex justify-end gap-2"><ULIB.button type="button" tone="secondary" onClick={() => setDeleteOpen(false)}>Cancelar</ULIB.button><ULIB.button type="button" onClick={() => void deleteProject()} disabled={busy} className="bg-(--error)">{busy ? "Excluindo..." : "Excluir permanentemente"}</ULIB.button></div></div>}
+            {incompleteOpen && <div className="flex flex-col gap-4 text-sm text-(--text-secondary)"><p>Existem {incompleteTickets} item(ns) do Kanban e {incompleteTodos} tarefa(s) ainda não concluídos. Deseja marcar o projeto como concluído mesmo assim?</p><div className="flex justify-end gap-2"><ULIB.button type="button" tone="secondary" onClick={() => setIncompleteOpen(false)}>Voltar</ULIB.button><ULIB.button type="button" onClick={() => void completeProject()} disabled={busy}>{busy ? "Concluindo..." : "Continuar"}</ULIB.button></div></div>}
+            {reviewOpen && <ReviewForm projectId={project.id!} reviewedUserId={reviewOpen === "programmer" ? project.programmerId : project.clientId} onCancel={() => { setReviewOpen(null); onProjectUpdated?.(); }} onSubmit={async (data) => { const result = await reviewService.createReview(data); if (result.success) { toast.success("Avaliação publicada."); setReviewOpen(null); onProjectUpdated?.(); } else toast.error(result.errors?.message || "Não foi possível publicar a avaliação."); }} />}
+          </div>
         </div>
       )}
     </div>

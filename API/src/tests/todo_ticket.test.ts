@@ -11,23 +11,27 @@ import {
 } from "../database/data-transfer-object/ticket_dto";
 import { TodoRouter } from "../routes/v1/todo";
 import { TicketRouter } from "../routes/v1/ticket";
-import { createWorkItemController } from "../domains/work_items/controller";
-import type { WorkItemService } from "../domains/work_items/ports";
+import { WorkItemControllerClass } from "../domains/work_items/controller";
+import type { TodoService, TicketService } from "../domains/work_items/strategy";
 
 const user = { id: "user-1" };
 const todo = { id: "todo-1", projectId: "project-1", title: "Write tests" };
 const createSet = () => ({ headers: {}, status: undefined as number | undefined });
 
-const createMockService = (): WorkItemService<
-  { projectId: string; title: string },
-  { title?: string },
-  typeof todo,
-  Record<string, number>
-> => ({
+const createMockTodoService = (): TodoService => ({
   createForProject: async () => todo,
   findAllByUser: async () => [todo],
   findAllByProject: async () => [todo],
-  countByProjects: async () => ({ "project-1": 1 }),
+  countByProjects: async () => ({ "project-1": { total: 1, done: 0 } }),
+  updateForUser: async () => todo,
+  removeForUser: async () => todo,
+});
+
+const createMockTicketService = (): TicketService => ({
+  createForProject: async () => todo,
+  findAllByUser: async () => [todo],
+  findAllByProject: async () => [todo],
+  countByProjects: async () => ({ "project-1": { BACKLOG: 1 } }),
   updateForUser: async () => todo,
   removeForUser: async () => todo,
 });
@@ -138,12 +142,13 @@ describe("Todo and Ticket Route Definition", () => {
 
 describe("Shared Work Item Controller", () => {
   test("delegates creation with the authenticated user as creator", async () => {
-    const service = createMockService();
-    const controller = createWorkItemController(service, "todo");
+    const todoService = createMockTodoService();
+    const ticketService = createMockTicketService();
+    const controller = new WorkItemControllerClass(ticketService, todoService);
     const set = createSet();
 
     const result = await controller.create({
-      body: { projectId: "project-1", title: "Write tests" },
+      body: { type: "TODO", projectId: "project-1", title: "Write tests" },
       user,
       set,
     });
@@ -152,31 +157,33 @@ describe("Shared Work Item Controller", () => {
     expect(set.status).toBe(201);
   });
 
-  test("returns a forbidden response when creation is unauthorized", async () => {
-    const service = createMockService();
-    service.createForProject = async () => {
+  test("returns an error response when creation is unauthorized", async () => {
+    const todoService = createMockTodoService();
+    const ticketService = createMockTicketService();
+    todoService.createForProject = async () => {
       throw new Error("Project not found or unauthorized");
     };
-    const controller = createWorkItemController(service, "todo");
+    const controller = new WorkItemControllerClass(ticketService, todoService);
     const set = createSet();
 
     const result = await controller.create({
-      body: { projectId: "project-1", title: "Write tests" },
+      body: { type: "TODO", projectId: "project-1", title: "Write tests" },
       user,
       set,
     });
 
-    expect(result).toEqual({ error: "Not a project participant" });
-    expect(set.status).toBe(403);
+    expect(result).toEqual({ error: "Failed to create work item" });
+    expect(set.status).toBe(500);
   });
 
   test("delegates list, update, and remove operations", async () => {
-    const service = createMockService();
-    const controller = createWorkItemController(service, "todo");
+    const todoService = createMockTodoService();
+    const ticketService = createMockTicketService();
+    const controller = new WorkItemControllerClass(ticketService, todoService);
     const set = createSet();
 
-    expect(await controller.list({ query: { limit: 10, offset: 0 }, user, set })).toEqual([todo]);
-    expect(await controller.update({ params: { id: "todo-1" }, body: { title: "Updated" }, user, set })).toEqual(todo);
-    expect(await controller.remove({ params: { id: "todo-1" }, user, set })).toEqual(todo);
+    expect(await controller.list({ body: { type: "TODO" }, query: { limit: 10, offset: 0 }, user, set })).toEqual([todo]);
+    expect(await controller.update({ body: { type: "TODO", title: "Updated" }, params: { id: "todo-1" }, user, set })).toEqual(todo);
+    expect(await controller.remove({ body: { type: "TODO" }, params: { id: "todo-1" }, user, set })).toEqual(todo);
   });
 });

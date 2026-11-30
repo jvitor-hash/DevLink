@@ -27,6 +27,7 @@ export default function SearchProjectBudgetFilter({ minBudget, maxBudget, onChan
         value={min}
         onChange={(e: any) => handleMinChange(e.target.value)}
         className="w-1/2"
+        data-testid="project-filter-min-budget"
         aria-label="Orçamento Mínimo"
       />
       <span className="text-(--text-muted)">-</span>
@@ -36,6 +37,7 @@ export default function SearchProjectBudgetFilter({ minBudget, maxBudget, onChan
         value={max}
         onChange={(e: any) => handleMaxChange(e.target.value)}
         className="w-1/2"
+        data-testid="project-filter-max-budget"
         aria-label="Orçamento Máximo"
       />
     </div>

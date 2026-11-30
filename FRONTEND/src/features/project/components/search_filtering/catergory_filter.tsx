@@ -5,6 +5,7 @@ export default function SearchCategoryFilter({ value = "", onSelect }) {
   return (
     <ULIB.select
       value={value}
+      data-testid="project-filter-category"
       onChange={(e: any) => onSelect(e.target.value)}
       aria-label="Filtrar por Categoria"
     >

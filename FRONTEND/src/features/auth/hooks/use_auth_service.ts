@@ -1,9 +1,10 @@
 import { useSessionCache } from "@/shared/hooks/use_cache";
 import { authService } from "@/features/auth/service/auth_service";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export default function useAuthService() {
   const [signedIn, setSignedIn, removeSignedIn] = useSessionCache<any>("user-authentication", null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const attemptLogin = useCallback(
     async (credentials: { email: string; password: string }) => {
@@ -46,13 +47,17 @@ export default function useAuthService() {
   }, []);
 
   const refreshSession = useCallback(async () => {
-    const result = await authService.getCurrentSession();
-    if (result.success && result.data?.user) {
-      setSignedIn(result.data.user);
-    } else {
-      removeSignedIn();
+    try {
+      const result = await authService.getCurrentSession();
+      if (result.success && result.data?.user) {
+        setSignedIn(result.data.user);
+      } else {
+        removeSignedIn();
+      }
+      return result;
+    } finally {
+      setIsLoading(false);
     }
-    return result;
   }, [setSignedIn, removeSignedIn]);
 
   useEffect(() => {
@@ -68,5 +73,6 @@ export default function useAuthService() {
     signOut,
     resetPassword,
     refreshSession,
+    isLoading,
   } as const;
 }

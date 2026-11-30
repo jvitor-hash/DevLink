@@ -5,6 +5,7 @@ import type { MessageDTO, OfferStatus } from "@/shared/types/database";
 interface MessageListProps {
   messages: MessageDTO[];
   currentUserId?: string;
+  currentUserRole?: string;
   loading?: boolean;
   onRespondOffer?: (messageId: string, status: OfferStatus) => void;
 }
@@ -12,6 +13,7 @@ interface MessageListProps {
 export function MessageList({
   messages,
   currentUserId,
+  currentUserRole,
   loading = false,
   onRespondOffer,
 }: MessageListProps) {
@@ -44,6 +46,7 @@ export function MessageList({
           key={m.id}
           message={m}
           currentUserId={currentUserId}
+          currentUserRole={currentUserRole}
           onRespondOffer={onRespondOffer}
         />
       ))}

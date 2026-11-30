@@ -1,11 +1,12 @@
 import { ULIB } from "@/shared/ui";
-import useSearchFilter from "../../hooks/useSearchFilter";
+import useSearchFilter from "../../hooks/use_search_filter";
 import SearchCategoryFilter from "./catergory_filter";
 import SearchProjectBudgetFilter from "./project_budget_filter";
 import SearchProjectPlatformFilter from "./project_platform_filter";
 import SearchProjectPublicFilter from "./project_public_filter";
 import SearchProjectStatusFilter from "./project_status_filter";
 import SearchSubCategoryFilter from "./sub_category_filter";
+import SearchSavedFilter from "./saved_project_filter";
 
 export default function SearchFiltering() {
     const { filters, updateFilters, applyFilters, clearFilters } = useSearchFilter();
@@ -69,9 +70,14 @@ export default function SearchFiltering() {
                 />
             </div>
 
+            <SearchSavedFilter
+                value={filters?.saved === "true" ? "saved" : "all"}
+                onSelect={(value) => updateFilters("saved", value === "saved" ? "true" : undefined)}
+            />
+
             <div className="flex flex-col gap-2 mt-2">
-                <ULIB.button onClick={applyFilters}>Pesquisar</ULIB.button>
-                <ULIB.button tone="secondary" onClick={clearFilters}>Limpar filtros</ULIB.button>
+                <ULIB.button data-testid="project-filter-apply" onClick={applyFilters}>Pesquisar</ULIB.button>
+                <ULIB.button data-testid="project-filter-clear" tone="secondary" onClick={clearFilters}>Limpar filtros</ULIB.button>
             </div>
         </aside>
     );

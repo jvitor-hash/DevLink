@@ -17,6 +17,7 @@ const listQuery = pagination.extend({
   minBudget: z.coerce.number().optional(), maxBudget: z.coerce.number().optional(),
   q: z.string().optional(), category: z.string().optional(), sub_category: z.string().optional(),
   clientId: z.uuid().optional(),
+  saved: z.coerce.boolean().optional(),
 });
 
 export const ProjectsRouter = new Elysia({ prefix: "/api/v1/projects" })
@@ -53,6 +54,10 @@ export const ProjectsRouter = new Elysia({ prefix: "/api/v1/projects" })
     params: z.object({ id: z.uuid() }), 
     body: ProjectUpdateSchema,
     response: { 200: ProjectDTOSchema, 404: ErrorSchema, 500: ErrorSchema }, tags: ["Projects"], auth: true,
+  })
+  .post("/:id/complete", ProjectController.complete, {
+    params: z.object({ id: z.uuid() }),
+    response: { 200: ProjectDTOSchema, 400: ErrorSchema, 404: ErrorSchema, 500: ErrorSchema }, tags: ["Projects"], auth: true,
   })
   .delete("/:id", ProjectController.remove, {
     params: z.object({ id: z.uuid() }),

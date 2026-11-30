@@ -23,7 +23,7 @@ export function QuestionaireNavigation({
   return (
     <div className="flex items-center justify-between pt-6 border-t border-(--border-subtle) mt-4">
       {step > 1 ? (
-        <ULIB.button type="button" tone="secondary" onClick={onPrev} disabled={submitting} className="flex items-center gap-2">
+        <ULIB.button data-testid="questionnaire-back" type="button" tone="secondary" onClick={onPrev} disabled={submitting} className="flex items-center gap-2">
           <ArrowLeft size={16} /> Voltar
         </ULIB.button>
       ) : (
@@ -31,11 +31,11 @@ export function QuestionaireNavigation({
       )}
 
       {isLast ? (
-        <ULIB.button type="button" onClick={onSubmit} disabled={submitting} className="flex items-center gap-2">
+        <ULIB.button data-testid="questionnaire-submit" type="button" onClick={onSubmit} disabled={submitting} className="flex items-center gap-2">
           <Check size={16} /> {submitting ? "Publicando..." : "Publicar Projeto"}
         </ULIB.button>
       ) : (
-        <ULIB.button type="button" onClick={onNext} className="flex items-center gap-2">
+        <ULIB.button data-testid="questionnaire-next" type="button" onClick={onNext} className="flex items-center gap-2">
           Próximo <ArrowRight size={16} />
         </ULIB.button>
       )}

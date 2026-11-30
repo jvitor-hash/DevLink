@@ -10,6 +10,7 @@ export default function Projects() {
 
   const query = useMemo<ProjectFetchListQuery>(() => {
     const q: ProjectFetchListQuery = {};
+    if (searchParams.get("saved") === "true") q.saved = true;
     const queryParam = searchParams.get("q");
     if (queryParam) q.q = queryParam;
 
@@ -47,7 +48,7 @@ export default function Projects() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col gap-4 w-full">
         <div className="flex items-center justify-between pb-3 border-b border-(--border-subtle)">
-          <h1 className="text-xl font-bold text-(--text-primary)">
+          <h1 data-testid="projects-page-title" className="text-xl font-bold text-(--text-primary)">
             Projetos Disponíveis
             {!loading && (
               <span className="ml-2 text-xs font-normal text-(--text-muted)">

@@ -1,6 +1,15 @@
 import { createCrudSchemas, idSchema, timestampsSchema } from "./helper";
 import { z } from "zod";
 
+// HTML date inputs submit YYYY-MM-DD. Store that date as midday UTC so it
+// remains the same calendar day when clients render it in local time zones.
+const offerDeadlineSchema = z.preprocess(
+  (value) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)
+    ? `${value}T12:00:00.000Z`
+    : value,
+  z.union([z.date(), z.string().datetime()]).nullable().optional(),
+);
+
 export const MessageSchema = z.object({
   id: idSchema,
   conversationId: idSchema,
@@ -13,7 +22,7 @@ export const MessageSchema = z.object({
   messageType: z.enum(["MESSAGE", "OFFER"]).default("MESSAGE"),
   offerStatus: z.enum(["PENDING", "REFUSED", "ACCEPTED"]).nullable().optional(),
   offerMoney: z.union([z.number().nonnegative(), z.string()]).nullable().optional(),
-  offerDeadline: z.union([z.date(), z.string().datetime()]).nullable().optional(),
+  offerDeadline: offerDeadlineSchema,
 }).merge(timestampsSchema);
 
 const MessageDTOs = createCrudSchemas(MessageSchema, [

@@ -55,10 +55,16 @@ export function useProjectEvents(projectId: string | null, options): boolean {
     source.onopen = () => setStreamConnected(true);
     source.onerror = () => setStreamConnected(false);
 
-    const handleMessage = (raw: string): void => {
+    const handleMessage = (raw: string, type: string, id: string): void => {
       try {
         const parsed = JSON.parse(raw);
-        const event = acceptEvent(seenRef.current, parsed, scopedProjectId);
+        const event = acceptEvent(seenRef.current, {
+          id,
+          type,
+          aggregateId: parsed.aggregateId ?? scopedProjectId,
+          aggregateType: parsed.aggregateType,
+          payload: parsed.payload ?? parsed,
+        }, scopedProjectId);
         if (event) onEventRef.current(event);
       } catch {
         // ignore malformed
@@ -66,7 +72,10 @@ export function useProjectEvents(projectId: string | null, options): boolean {
     };
 
     for (const type of PROJECT_EVENT_TYPES) {
-      source.addEventListener(type, (message) => handleMessage((message as MessageEvent<string>).data));
+      source.addEventListener(type, (message) => {
+        const eventMessage = message as MessageEvent<string>;
+        handleMessage(eventMessage.data, type, eventMessage.lastEventId);
+      });
     }
 
     return () => {

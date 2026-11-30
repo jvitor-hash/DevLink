@@ -14,8 +14,8 @@ export default function HomePage() {
   return (
     <>
       {/* Background Shader */}
-      <div className="absolute inset-0 block">
-        <div className="absolute w-full h-full top-0 left-0 opacity-50">
+      <div className="absolute inset-0 w-full h-dvh z-0 pointer-events-none">
+        <div className="w-full h-full opacity-50">
           <Shader>
             <FlutedGlass softness={0} highlight={1} lightAngle={45} angle={-45} frequency={15} edges="transparent">
               <Blob colorA="#FF0000" colorB="#FF0000" softness={0.2} highlightIntensity={0} speed={0.35} deformation={0.35}/>
@@ -25,7 +25,7 @@ export default function HomePage() {
       </div>
 
       {/* Hero Section */}
-      <div className="w-full flex flex-col items-center justify-center text-center py-20 px-4 backdrop-blur-xs">
+      <div className="w-full flex flex-col items-center justify-center text-center py-20 px-4 mb-80 backdrop-blur-xs">
         <h1 className="text-5xl text-(--text-primary) mb-3">DevLink</h1>
         <h2 className="text-xl text-(--text-secondary) max-w-lg mb-8">
           Transformando ideias e projetos em especificações técnicas de alta qualidade.
@@ -84,7 +84,7 @@ export default function HomePage() {
       </div>
 
       {/* Features Section */}
-      <div id="features" className="w-full px-10 py-16 flex flex-col gap-6">
+      <div id="features" className="mx-auto max-w-6xl px-10 py-16 flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <span className="text-xs max-w-max px-2.5 py-1 bg-(--surface-2) text-(--text-primary)">Funcionalidades</span>
         </div>
