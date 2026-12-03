@@ -7,7 +7,9 @@ const questionnaireField = z.string().min(1).nullable().optional();
 export const ProjectDTOSchema = z.object({
   id: idSchema,
   clientId: idSchema,
+  clientName: z.string().optional(),
   programmerId: idSchema.nullable().optional(),
+  programmerName: z.string().nullable().optional(),
   title: z.string().min(1).max(200),
   description: z.string().min(1),
   category: z.string().min(1).max(200),

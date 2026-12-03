@@ -1,21 +1,13 @@
 import { ULIB } from "@/shared/ui";
-import type { MessageDTO, OfferStatus } from "@/shared/types/database";
 import { Check, X, DollarSign, Calendar } from "react-feather";
 
-interface OfferCardProps {
-  message: MessageDTO;
-  isMine: boolean;
-  currentUserRole?: string;
-  onRespond?: (messageId: string, status: OfferStatus) => void;
-}
-
-export function OfferCard({ message, isMine, currentUserRole, onRespond }: OfferCardProps) {
+export function OfferCard({ message, isMine, currentUserRole, onRespond }) {
   const status = message.offerStatus ?? "PENDING";
 
   return (
-    <div data-testid="offer-card" className="mt-2 p-3 bg-(--surface-1) border border-(--border) rounded-md flex flex-col gap-2 max-w-xs shadow-xs">
+    <div data-testid="offer-card" className="mt-2 p-3 bg-(--surface-1) border border-(--border) flex flex-col gap-2 max-w-xs shadow-xs">
       <div className="flex items-center justify-between pb-1.5 border-b border-(--border-subtle)">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--primary)">
+        <span className="text-xs uppercase text-(--primary)">
           Proposta Formal
         </span>
         <span

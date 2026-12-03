@@ -9,28 +9,17 @@ import { messageService } from "../service/message_service";
 import { useCurrentUser } from "@/features/auth/hooks/use_current_user";
 import { X, MessageCircle } from "react-feather";
 
-interface ChatModalProps {
-  projectId?: string;
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
+export function ChatModal({ projectId, isOpen, onClose }) {
   const currentUser = useCurrentUser();
-  const {
-    conversations,
-    activeConversationId,
-    setActiveConversationId,
-    loading: loadingConversations,
-    createConversation,
+  const { 
+    conversations, 
+    activeConversationId, 
+    setActiveConversationId, 
+    loading: loadingConversations, 
+    createConversation 
   } = useConversations(projectId);
 
-  const {
-    messages,
-    loading: loadingMessages,
-    sendMessage,
-    respondToOffer,
-  } = useMessages(activeConversationId);
+  const { messages, loading: loadingMessages, sendMessage, respondToOffer } = useMessages(activeConversationId);
 
   const [offerModalOpen, setOfferModalOpen] = useState(false);
 
@@ -39,10 +28,7 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
   const handleSendText = async (text: string) => {
     let convId = activeConversationId;
     if (!convId && projectId) {
-      const created = await createConversation({
-        projectId,
-        userId: currentUser?.id,
-      } as any);
+      const created = await createConversation({ projectId, userId: currentUser?.id } as any);
       if (created) {
         convId = created.id;
         setActiveConversationId(created.id);
@@ -51,16 +37,9 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
 
     if (convId) {
       if (activeConversationId) {
-        await sendMessage({
-          content: text,
-          messageType: "MESSAGE",
-        });
+        await sendMessage({ content: text, messageType: "MESSAGE" });
       } else {
-        await messageService.sendMessage({
-          conversationId: convId,
-          content: text,
-          messageType: "MESSAGE",
-        });
+        await messageService.sendMessage({ conversationId: convId, content: text, messageType: "MESSAGE" });
       }
     }
   };
@@ -68,10 +47,7 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
   const handleSendOffer = async (offerData: { money: number; deadline: string; notes: string }) => {
     let convId = activeConversationId;
     if (!convId && projectId) {
-      const created = await createConversation({
-        projectId,
-        userId: currentUser?.id,
-      } as any);
+      const created = await createConversation({ projectId, userId: currentUser?.id } as any);
       if (created) {
         convId = created.id;
         setActiveConversationId(created.id);
@@ -103,14 +79,14 @@ export function ChatModal({ projectId, isOpen, onClose }: ChatModalProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl h-[600px] bg-(--surface-1) border border-(--border) rounded-lg flex overflow-hidden shadow-2xl"
+        className="w-full max-w-4xl h-[600px] bg-(--surface-1) border border-(--border) flex overflow-hidden shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Sidebar: Conversations */}
         <div className="w-72 border-r border-(--border-subtle) flex flex-col bg-(--surface-2)/20">
           <div className="p-3 border-b border-(--border-subtle) flex items-center gap-2">
             <MessageCircle size={18} className="text-(--primary)" />
-            <h3 className="font-semibold text-sm">Mensagens & Propostas</h3>
+            <h3 className="text-sm">Mensagens & Propostas</h3>
           </div>
 
           <ConversationList

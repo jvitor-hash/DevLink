@@ -4,17 +4,13 @@ import { TodoItem } from "./todo_item";
 import { useTodos } from "../hooks/use_todos";
 import { Plus } from "react-feather";
 
-interface TodoListProps {
-  projectId: string;
-}
-
-export function TodoList({ projectId }: TodoListProps) {
+export function TodoList({ projectId }) {
   const { todos, loading, addTodo, toggleTodo, removeTodo } = useTodos(projectId);
   const [newTitle, setNewTitle] = useState("");
   const [newDesc, setNewDesc] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleAdd = async (e: React.FormEvent) => {
+  const handleAdd = async (e) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
@@ -37,23 +33,17 @@ export function TodoList({ projectId }: TodoListProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full max-w-2xl">
-      <div className="flex items-center justify-between p-3 border border-(--border-subtle) bg-(--surface-2)/30 rounded-md">
+    <div className="flex flex-col gap-4 w-full">
+      <div className="flex items-center justify-between p-3 border border-(--border-subtle) bg-(--surface-2)/30">
         <div>
           <h3 className="font-semibold text-sm">Progresso de Tarefas</h3>
           <span className="text-xs text-(--text-muted)">
             {doneCount} de {todos.length} concluídas ({progressPercent}%)
           </span>
         </div>
-        <div className="w-32 h-2.5 bg-(--surface-1) border border-(--border) rounded-full overflow-hidden">
-          <div
-            className="h-full bg-(--success) transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
       </div>
 
-      <form onSubmit={handleAdd} className="flex flex-col gap-2 p-3 border border-(--border) bg-(--surface-1) rounded-md">
+      <form onSubmit={handleAdd} className="flex flex-col gap-2 p-3 border border-(--border) bg-(--surface-1)">
         <div className="flex gap-2">
           <ULIB.input
             placeholder="Nova tarefa a fazer..."
@@ -61,6 +51,7 @@ export function TodoList({ projectId }: TodoListProps) {
             onChange={(e: any) => setNewTitle(e.target.value)}
             className="flex-1 text-sm"
             required
+            error={null}
           />
           <ULIB.button type="submit" disabled={submitting} className="shrink-0">
             <Plus size={16} /> Adicionar
@@ -71,6 +62,7 @@ export function TodoList({ projectId }: TodoListProps) {
           value={newDesc}
           onChange={(e: any) => setNewDesc(e.target.value)}
           className="text-xs text-(--text-secondary)"
+          error={null}
         />
       </form>
 

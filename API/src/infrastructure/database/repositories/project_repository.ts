@@ -2,22 +2,32 @@ import { db } from "@/client";
 import { schemas } from "@/database/schema";
 import { crud } from "@/infrastructure/database/crud_factory";
 import { and, eq, gte, lte, inArray, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { notificationEnabled } from "@/modules/notification_gate";
 
 export const ProjectRepository = {
   ...crud(schemas.project),
 
-  findById: (id: string, userId?: string): Promise<any> => db
+  findById: (id: string, userId?: string): Promise<any> => {
+    const projectClient = alias(schemas.user, "project_client");
+    const projectProgrammer = alias(schemas.user, "project_programmer");
+
+    return db
     .select({
       project: schemas.project,
+      clientName: projectClient.name,
+      programmerName: projectProgrammer.name,
       isSaved: userId
         ? sql<boolean>`exists (select 1 from ${schemas.saveProject} where ${schemas.saveProject.projectId} = ${schemas.project.id} and ${schemas.saveProject.userId} = ${userId})`
         : sql<boolean>`false`,
     })
     .from(schemas.project)
+    .innerJoin(projectClient, eq(projectClient.id, schemas.project.clientId))
+    .leftJoin(projectProgrammer, eq(projectProgrammer.id, schemas.project.programmerId))
     .where(eq(schemas.project.id, id))
     .limit(1)
-    .then(([row]) => row ? { ...row.project, isSaved: row.isSaved } : undefined),
+    .then(([row]) => row ? { ...row.project, clientName: row.clientName, programmerName: row.programmerName, isSaved: row.isSaved } : undefined);
+  },
 
   updateOwned: async (id: string, clientId: string, data: Record<string, unknown>): Promise<typeof schemas.project.$inferSelect> => {
     if (data.status === "COMPLETED") {

@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom";
 import { useProjectDetails } from "@/features/project/hooks/use_project_details";
 import { useAuthContext } from "@/features/auth/components/auth_provider";
 import { useProjectEvents } from "@/features/project/hooks/use_project_events";
-import { ProjectInfoPanel } from "@/features/work_items/components/project_info_panel";
-import { ProjectWorkPanel } from "@/features/work_items/components/project_work_panel";
+import { ProjectInfoPanel } from "@/features/project/components/project_open/project_info_panel";
+import { ProjectWorkPanel } from "@/features/project/components/project_open/project_work_panel";
 import { ChatModal } from "@/features/chat/components/chat_modal";
 
 export default function ProjectOpenPage() {

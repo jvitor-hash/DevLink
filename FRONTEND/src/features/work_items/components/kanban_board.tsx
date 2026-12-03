@@ -76,7 +76,7 @@ export function KanbanBoard({ projectId }) {
   return (
     <div className="flex flex-col gap-4 w-full">
       <div className="flex items-center justify-between gap-3">
-        <div className="relative w-72">
+        <div className="relative w-full">
           <ULIB.input
             placeholder="Buscar tickets ou tags..."
             value={searchQuery}
@@ -87,7 +87,7 @@ export function KanbanBoard({ projectId }) {
           <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-(--text-muted)" />
         </div>
 
-        <ULIB.button onClick={() => handleOpenAdd("BACKLOG")} className="flex items-center gap-1.5">
+        <ULIB.button onClick={() => handleOpenAdd("BACKLOG")} className="flex items-center min-w-fit gap-1.5">
           <Plus size={16} /> Novo Ticket
         </ULIB.button>
       </div>

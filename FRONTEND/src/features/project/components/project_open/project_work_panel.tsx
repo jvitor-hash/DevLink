@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { KanbanBoard } from "./kanban_board";
-import { TodoList } from "./todo_list";
+import { KanbanBoard } from "@/features/work_items/components/kanban_board";
+import { TodoList } from "@/features/work_items/components/todo_list";
 import { Trello, CheckSquare } from "react-feather";
 
 interface ProjectWorkPanelProps {

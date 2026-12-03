@@ -26,3 +26,14 @@ export const formatTime = (value: string | Date | null | undefined): string => {
   if (Number.isNaN(date.getTime())) return "";
   return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 };
+
+export const formatDeadline = (dateValue: string | Date | null | undefined): string | null => {
+  if (!dateValue) return null;
+  if (typeof dateValue === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateValue)) {
+    const [y, m, day] = dateValue.split("-");
+    return `${day}/${m}/${y}`;
+  }
+  const d = new Date(dateValue);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("pt-BR");
+};

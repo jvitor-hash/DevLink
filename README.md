@@ -1,5 +1,5 @@
 # DevLink
-Versão: v2.0.5
+Versão: v2.0.6
 
 ## Sumário
 

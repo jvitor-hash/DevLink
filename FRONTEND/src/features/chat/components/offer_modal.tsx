@@ -2,18 +2,13 @@ import { useState } from "react";
 import { ULIB } from "@/shared/ui";
 import { X } from "react-feather";
 
-interface OfferModalProps {
-  onClose: () => void;
-  onSubmit: (data: { money: number; deadline: string; notes: string }) => Promise<void>;
-}
-
-export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
+export function OfferModal({ onClose, onSubmit }) {
   const [money, setMoney] = useState("");
   const [deadline, setDeadline] = useState("");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!money || !deadline) return;
 
@@ -28,17 +23,16 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
   };
 
   return (
-    <div
-      data-testid="offer-modal"
+    <div data-testid="offer-modal"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm bg-(--surface-1) border border-(--border) p-5 rounded-md flex flex-col gap-4 shadow-xl"
+        className="w-full max-w-sm bg-(--surface-1) border border-(--border) p-5 flex flex-col gap-4 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-2 border-b border-(--border-subtle)">
-          <h3 className="font-semibold text-base">Fazer Proposta de Projeto</h3>
+          <h3 className="text-base">Fazer Proposta de Projeto</h3>
           <button
             type="button"
             onClick={onClose}
@@ -50,9 +44,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <ULIB.field>
-            <ULIB.label htmlFor="offer-money" required>
-              Valor da Proposta (R$)
-            </ULIB.label>
+            <ULIB.label htmlFor="offer-money" required>Valor da Proposta (R$)</ULIB.label>
             <ULIB.input
               id="offer-money"
               data-testid="offer-money"
@@ -61,13 +53,12 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
               value={money}
               onChange={(e: any) => setMoney(e.target.value)}
               required
+              error={null}
             />
           </ULIB.field>
 
           <ULIB.field>
-            <ULIB.label htmlFor="offer-deadline" required>
-              Prazo de Entrega Estimado
-            </ULIB.label>
+            <ULIB.label htmlFor="offer-deadline" required>Prazo de Entrega Estimado</ULIB.label>
             <ULIB.input
               id="offer-deadline"
               data-testid="offer-deadline"
@@ -75,6 +66,7 @@ export function OfferModal({ onClose, onSubmit }: OfferModalProps) {
               value={deadline}
               onChange={(e: any) => setDeadline(e.target.value)}
               required
+              error={null}
             />
           </ULIB.field>
 

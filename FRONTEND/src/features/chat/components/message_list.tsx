@@ -1,22 +1,7 @@
 import { useEffect, useRef } from "react";
 import { MessageBubble } from "./message_bubble";
-import type { MessageDTO, OfferStatus } from "@/shared/types/database";
 
-interface MessageListProps {
-  messages: MessageDTO[];
-  currentUserId?: string;
-  currentUserRole?: string;
-  loading?: boolean;
-  onRespondOffer?: (messageId: string, status: OfferStatus) => void;
-}
-
-export function MessageList({
-  messages,
-  currentUserId,
-  currentUserRole,
-  loading = false,
-  onRespondOffer,
-}: MessageListProps) {
+export function MessageList({ messages, currentUserId, currentUserRole, loading = false, onRespondOffer }) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
